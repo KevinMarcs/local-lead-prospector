@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Local Lead Prospector</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <script>
+      // Antes do CSS de propósito: aplicar o tema depois da primeira pintura
+      // faz a tela piscar branca ao abrir no escuro.
+      try {
+        document.documentElement.dataset.tema =
+          localStorage.getItem('tema') === 'claro' ? 'claro' : 'escuro';
+      } catch {
+        document.documentElement.dataset.tema = 'escuro';
+      }
+    </script>
+    <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="estilo.css" />
+  </head>
+  <body>
+    <aside class="lateral">
+      <div class="marca">
+        <span class="marca-logos">
+          <img class="marca-logo marca-logo-escuro" src="logo.svg" alt="Local Lead Prospector" />
+          <img class="marca-logo marca-logo-claro" src="logo-claro.svg" alt="" aria-hidden="true" />
+        </span>
+        <small>Prospecção</small>
+      </div>
+
+      <nav id="navegacao">
+        <button class="aba ativa" data-tela="buscar">Buscar leads</button>
+        <button class="aba" data-tela="leads" id="aba-leads">Leads</button>
+        <button class="aba sub" data-tela="leads" id="aba-favoritos">
+          <span aria-hidden="true">★</span> Favoritos
+        </button>
+        <button class="aba sub-sub" data-tela="leads" id="aba-site-pronto">Site pronto</button>
+        <button class="aba" data-tela="configuracoes">Configurações</button>
+        <span class="divisoria" role="separator"></span>
+        <button class="aba" data-tela="automacao">Automação</button>
+        <button class="aba" data-tela="zap">WhatsApp</button>
+      </nav>
+
+      <div class="rodape-lateral">
+        <div class="pilula" id="pilula-zap">WhatsApp: —</div>
+        <div class="pilula" id="pilula-fila">Fila: —</div>
+        <button class="pilula botao-tema" id="trocar-tema" type="button">
+          <span id="rotulo-tema">Tema claro</span>
+        </button>
+      </div>
+    </aside>
+
+    <main>
+      <!-- ------------------------------------------------ buscar leads -->
+      <section class="tela ativa" data-tela="buscar">
+        <header class="cabecalho">
+          <h1>Buscar leads</h1>
+          <p>Quem já existe na rua e não existe no digital. Cada 20 resultados gastam uma requisição da cota.</p>
+        </header>
+
+        <div id="aviso-chave" class="alerta oculto">
+          Sem a chave do Google Places a busca não roda. Ela fica em <b>Configurações</b>.
+        </div>
+
+        <div class="cartao">
+          <h2>Onde procurar</h2>
+          <div id="mapa" class="mapa"></div>
+          <div class="linha-local">
+            <label>
+              Cidade
+              <input id="cidade" placeholder="Cidade Exemplo, SP" />
+            </label>
+            <label>
+              Bairro <span class="opcional">opcional</span>
+              <input id="bairro" placeholder="Centro" />
+            </label>
+            <label class="faixa">
+              Raio <output id="saida-raio">5 km</output>
+              <input type="range" id="raio" min="1" max="50" step="1" value="5" />
+            </label>
+            <button class="botao" id="limpar-ponto" type="button">Limpar regiões</button>
+          </div>
+          <p class="dica" id="dica-ponto">Nenhuma região no mapa. Sem região, vale só a cidade escrita acima.</p>
+        </div>
+
+        <div class="painel-busca">
+          <div class="cartao">
+            <h2>O que procurar</h2>
+            <div class="alternador" id="filtro-modo">
+              <button class="opcao ativa" data-modo="empresas" type="button">Empresas</button>
+              <button class="opcao" data-modo="autonomos" type="button">Autônomos</button>
+            </div>
+            <input id="filtro-categorias" placeholder="Filtrar categorias…" autocomplete="off" />
+            <div id="lista-categorias" class="categorias"></div>
+            <p class="dica oculto" id="dica-autonomos">
+              O Google não sabe o que é autônomo: estas categorias estreitam a busca,
+              mas ainda trazem casa junto. Quem separa é o selo <b>autônomo</b> na
+              linha do resultado, calculado do nome. As de <b>contorno azul</b> são
+              as que costumam fechar site — ticket alto e compra decidida por
+              portfólio ou autoridade. É indicação de onde começar, não garantia.
+            </p>
+          </div>
+
+          <div class="coluna-direita">
+            <div class="cartao">
+              <h2>Como buscar</h2>
+
+              <label class="rotulo-alternador" for="filtro-captura">O que trazer</label>
+              <div class="alternador" id="filtro-captura">
+                <button class="opcao" data-captura="todos" type="button">Tudo</button>
+                <button class="opcao ativa" data-captura="telefone" type="button">Só com telefone</button>
+              </div>
+
+              <label class="rotulo-alternador" for="filtro-profundidade">Profundidade</label>
+              <div class="alternador" id="filtro-profundidade">
+                <button class="opcao" data-maximo="20" type="button">Raso</button>
+                <button class="opcao ativa" data-maximo="40" type="button">Médio</button>
+                <button class="opcao" data-maximo="60" type="button">Fundo</button>
+              </div>
+
+              <p class="dica">
+                Sem telefone não há como chamar, e o lead só ocupa espaço. A
+                profundidade é quantas páginas o Google entrega por consulta — ele
+                trava em três, e cada uma custa uma requisição da cota.
+              </p>
+            </div>
+
+            <div class="cartao">
+              <h2>Cota do mês</h2>
+              <div class="barra-cota"><span id="barra-cota"></span></div>
+              <p class="dica" id="texto-cota">—</p>
+            </div>
+
+            <button class="botao principal grande" id="iniciar-busca" type="button">
+              Buscar
+            </button>
+            <p class="dica" id="custo-previsto">Marque ao menos uma categoria.</p>
+          </div>
+        </div>
+
+        <div id="resumo-busca" class="resumo oculto"></div>
+
+        <div class="barra-acoes oculto" id="acoes-busca">
+          <label class="checagem"><input type="checkbox" id="marcar-todos-busca" /> Marcar todos</label>
+          <label class="checagem"><input type="checkbox" id="esconder-repetidos" checked /> Esconder quem já está na base</label>
+          <span class="separador"></span>
+          <button class="botao" id="importar-selecionados">Importar selecionados</button>
+        </div>
+
+        <div id="resultados-busca" class="lista"></div>
+      </section>
+
+      <!-- ------------------------------------------------------- leads -->
+      <section class="tela" data-tela="leads">
+        <header class="cabecalho">
+          <h1 id="titulo-vista">Leads</h1>
+          <p id="passo-vista" class="passo-vista">—</p>
+          <p id="totais-leads">—</p>
+        </header>
+
+        <div class="cartao painel-filtros">
+          <div class="linha-filtros">
+            <label class="cresce">
+              Procurar
+              <input id="filtro-busca" placeholder="nome, telefone, observação…" />
+            </label>
+            <label>
+              Estágio
+              <select id="filtro-estagio"><option value="">Todos</option></select>
+            </label>
+            <label class="so-garimpo">
+              Categoria
+              <select id="filtro-categoria"><option value="">Todas</option></select>
+            </label>
+            <label class="so-garimpo">
+              Cidade
+              <select id="filtro-cidade"><option value="">Todas</option></select>
+            </label>
+            <label class="faixa-score so-garimpo">
+              Score de … a
+              <span class="par-numeros">
+                <input type="number" id="filtro-score" min="0" max="100" step="5" value="0" />
+                <input type="number" id="filtro-score-max" min="0" max="100" step="5" value="100" />
+              </span>
+            </label>
+          </div>
+
+          <div class="linha-filtros atalhos-filtro">
+            <label class="checagem so-garimpo"><input type="checkbox" id="filtro-sem-site" /> Só sem site</label>
+            <label class="checagem so-garimpo"><input type="checkbox" id="filtro-com-whatsapp" /> Só com WhatsApp</label>
+            <label class="checagem so-garimpo"><input type="checkbox" id="filtro-sem-contato" /> Só quem ainda não recebeu</label>
+            <label class="checagem so-garimpo"><input type="checkbox" id="filtro-autonomos" /> Só autônomos</label>
+            <label class="checagem so-garimpo"><input type="checkbox" id="filtro-favoritos" /> Só favoritos</label>
+            <label class="checagem seletor-embutido so-garimpo">
+              Site
+              <select id="filtro-site-pronto">
+                <option value="">Todos</option>
+                <option value="nao">Ainda sem site meu</option>
+                <option value="sim">Site pronto</option>
+              </select>
+            </label>
+            <button class="botao so-garimpo" id="filtro-quentes" type="button">Prontos para disparo</button>
+            <button class="botao so-garimpo" id="limpar-filtros" type="button">Limpar filtros</button>
+            <span class="separador so-garimpo"></span>
+            <button class="botao so-garimpo" id="novo-lead">Novo lead</button>
+            <button class="botao so-garimpo" id="exportar-csv">Exportar CSV</button>
+            <label class="botao so-garimpo" for="arquivo-csv">Importar CSV</label>
+            <input type="file" id="arquivo-csv" accept=".csv,text/csv" hidden />
+          </div>
+        </div>
+
+        <div class="cartao painel-selecao">
+          <div class="linha-filtros">
+            <button class="botao principal" id="marcar-filtrados" type="button">
+              Marcar os <span id="quantidade-filtrada">0</span> do filtro
+            </button>
+            <button class="botao" id="limpar-selecao" type="button">Limpar seleção</button>
+            <strong id="contagem-selecao" class="contagem-forte">0 selecionados</strong>
+            <span class="separador"></span>
+            <select id="acao-estagio" class="acao-em-lote">
+              <option value="">Mover para o estágio…</option>
+            </select>
+            <button class="botao so-garimpo" id="conferir-sites" type="button">Conferir sites</button>
+            <button class="botao so-garimpo" id="favoritar-marcados" type="button">★ Favoritar</button>
+            <button class="botao fora-do-garimpo" id="desfavoritar-marcados" type="button">☆ Tirar estrela</button>
+            <button class="botao principal" id="abrir-campanha">Adicionar à fila</button>
+            <button class="botao perigo" id="remover-leads">Remover</button>
+          </div>
+          <p class="dica" id="resumo-selecao">
+            Filtre acima, marque tudo de uma vez e mande para a fila. O marcar
+            soma ao que já estava selecionado, então dá para juntar mais de um
+            filtro antes de disparar.
+          </p>
+        </div>
+
+        <div id="lista-leads" class="lista"></div>
+      </section>
+
+      <!-- --------------------------------------------------- automação -->
+      <section class="tela" data-tela="automacao">
+        <header class="cabecalho">
+          <h1>Automação</h1>
+          <p>Tudo que faz uma mensagem sair daqui: o interruptor, o ritmo, o texto e a fila.</p>
+        </header>
+
+        <div class="cartao" id="aviso-uso-responsavel">
+          <h2>Uso responsável</h2>
+          <p class="dica">
+            O disparo automático começa <b>desligado</b> a cada vez que o programa abre
+            e só liga quando você aperta “Iniciar disparo”. A conexão com o WhatsApp usa
+            <code>whatsapp-web.js</code>, que <b>não é oficial</b>: o número usado pode ser
+            bloqueado ou banido. Mantenha os limites de ritmo, respeite quem pede para sair
+            e use um número que você possa perder. Você responde pelos termos do Google
+            Places e do WhatsApp e pela lei de proteção de dados do seu país (LGPD, no
+            Brasil). Os dados coletados ficam só neste computador, exceto o que passa pelos
+            serviços que você ligar (Google, WhatsApp e, se ativados, OpenAI e Meta).
+          </p>
+        </div>
+
+        <!-- 1. O interruptor. Primeiro de propósito: é a pergunta que importa
+             ao abrir esta tela — está saindo mensagem agora ou não? -->
+        <div class="cartao painel-esteira">
+          <div class="linha-filtros">
+            <button class="botao grande principal" id="ligar-esteira" type="button">
+              Iniciar disparo
+            </button>
+            <div class="estado-esteira">
+              <strong id="titulo-esteira">Parada</strong>
+              <span class="dica" id="estado-fila">—</span>
+            </div>
+            <span class="separador"></span>
+            <button class="botao perigo" id="limpar-fila">Cancelar pendentes</button>
+          </div>
+        </div>
+
+        <div class="grade-automacao">
+          <!-- A mensagem primeiro: é onde se trabalha, e recebe o dobro da
+               largura. Ritmo e fila são leitura rápida e empilham ao lado. -->
+          <div class="cartao coluna-larga">
+            <h2>Mensagem</h2>
+            <label>
+              Editando
+              <select id="lista-modelos"></select>
+            </label>
+            <label>
+              Nome do modelo
+              <input id="nome-modelo" placeholder="Abertura — empresa sem site" />
+            </label>
+            <label>
+              Texto
+              <textarea id="texto-modelo" rows="9" placeholder="Olá, aqui é [seu nome]…"></textarea>
+            </label>
+            <label>
+              Variação 2 (opcional)
+              <textarea id="variacao2-modelo" rows="9" placeholder="Mesma mensagem, outras palavras"></textarea>
+            </label>
+            <label>
+              Variação 3 (opcional)
+              <textarea id="variacao3-modelo" rows="9" placeholder="Mesma mensagem, outras palavras"></textarea>
+            </label>
+            <p class="dica">
+              Até três variações por modelo. A fila sorteia uma a cada envio —
+              mensagem idêntica repetida em massa é o padrão que o WhatsApp
+              reconhece e bloqueia.
+            </p>
+            <p class="dica">
+              Variáveis: <code>{{nomeCurto}}</code> <code>{{nome}}</code>
+              <code>{{primeiroNome}}</code> <code>{{cidade}}</code>
+              <code>{{bairro}}</code> <code>{{categoria}}</code>
+            </p>
+            <p class="dica">
+              Use <code>{{nomeCurto}}</code>. <code>{{nome}}</code> devolve o
+              cadastro inteiro do Google e <code>{{primeiroNome}}</code> corta no
+              primeiro espaço — "Padaria Aurora" vira "Padaria".
+            </p>
+            <div class="barra-acoes sem-borda">
+              <button class="botao principal" id="salvar-modelo">Salvar modelo</button>
+              <button class="botao perigo" id="excluir-modelo">Excluir</button>
+            </div>
+
+            <div class="subsecao">
+              <h3>Saída, colada no fim de toda mensagem</h3>
+              <textarea data-config="textoOptOut" rows="2"
+                placeholder="deixe vazio para não anexar nada"></textarea>
+              <p class="dica">
+                Opcional. Se preencher, vai junto de todo disparo, depois do
+                texto acima. Quem responder pedindo para sair fica de fora da
+                fila de qualquer jeito — o detector não depende deste campo.
+              </p>
+              <div class="barra-acoes sem-borda">
+                <button class="botao" data-salvar-ajustes type="button">Salvar saída</button>
+              </div>
+            </div>
+
+            <div class="subsecao">
+              <h3>Como vai chegar</h3>
+              <div class="previa" id="previa-modelo">—</div>
+            </div>
+          </div>
+
+          <div class="coluna-lateral">
+            <div class="cartao">
+              <h2>Ritmo do disparo</h2>
+              <p class="dica">
+                O que protege o número. Mexer aqui aumenta o alcance e o risco
+                na mesma proporção.
+              </p>
+              <div class="grade-ritmo">
+                <label>
+                  Intervalo mínimo
+                  <span class="com-unidade">
+                    <input type="number" data-config="intervaloMinSeg" min="5" />
+                    <span>s</span>
+                  </span>
+                </label>
+                <label>
+                  Intervalo máximo
+                  <span class="com-unidade">
+                    <input type="number" data-config="intervaloMaxSeg" min="5" />
+                    <span>s</span>
+                  </span>
+                </label>
+                <label>
+                  Teto por dia
+                  <input type="number" data-config="tetoDiario" min="1" max="200" />
+                </label>
+                <label>
+                  Começa às
+                  <input type="time" data-config="janelaInicio" />
+                </label>
+                <label>
+                  Para às
+                  <input type="time" data-config="janelaFim" />
+                </label>
+                <label class="checagem">
+                  <input type="checkbox" data-config="apenasDiasUteis" /> Só em dia útil
+                </label>
+              </div>
+              <div class="barra-acoes sem-borda">
+                <button class="botao principal" data-salvar-ajustes type="button">Salvar ritmo</button>
+              </div>
+              <p class="dica" id="resumo-ritmo"></p>
+            </div>
+
+            <div class="cartao">
+              <h2>Na fila</h2>
+              <div class="barra-acoes sem-borda">
+                <button class="botao" id="conferir-fila" type="button">Conferir números</button>
+                <button class="botao" id="limpar-concluidos" type="button">Limpar concluídos</button>
+              </div>
+              <p class="dica" id="resultado-conferencia">
+                Pergunta ao WhatsApp se ele consegue falar com cada um da fila.
+                Não manda mensagem nenhuma.
+              </p>
+              <div id="itens-fila" class="mini-lista"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cartao">
+          <h2>Agendamentos</h2>
+          <p class="dica">
+            Duas coisas diferentes. <b>Garimpar</b> procura empresas novas no
+            Google e joga na base — não manda mensagem nenhuma. <b>Disparar</b>
+            pega quem já está na base e põe na fila.
+          </p>
+          <form id="form-agendamento" class="grade-agenda">
+            <label>
+              O que fazer
+              <select name="tipo">
+                <option value="busca">Garimpar empresas novas</option>
+                <option value="campanha">Disparar para quem já está na base</option>
+              </select>
+            </label>
+            <label>
+              Quando
+              <input type="datetime-local" name="quando" required />
+            </label>
+            <label>
+              Repetir
+              <select name="repetir">
+                <option value="nao">Não repetir</option>
+                <option value="diario">Todo dia</option>
+                <option value="semanal">Toda semana</option>
+              </select>
+            </label>
+            <label class="campo-busca">
+              Categoria
+              <input name="termo" placeholder="pizzaria" list="lista-categorias-datalist" />
+            </label>
+            <label class="campo-busca">
+              Cidade
+              <input name="cidade" placeholder="Cidade Exemplo" />
+            </label>
+            <label class="campo-campanha oculto">
+              Modelo
+              <select name="modeloId"></select>
+            </label>
+            <label class="campo-campanha oculto">
+              Score mínimo
+              <input type="number" name="scoreMin" value="70" min="0" max="100" />
+            </label>
+            <label class="campo-campanha oculto">
+              Limite de leads
+              <input type="number" name="limite" value="15" min="1" max="100" />
+            </label>
+            <button class="botao principal" type="submit">Agendar</button>
+          </form>
+          <div id="lista-agendamentos" class="mini-lista"></div>
+        </div>
+      </section>
+
+      <!-- ----------------------------------------------------- whatsapp -->
+      <section class="tela" data-tela="zap">
+        <header class="cabecalho">
+          <h1>WhatsApp</h1>
+          <p>O aparelho ligado aqui dentro, e as conversas que voltarem.</p>
+        </header>
+
+        <div class="painel-duplo">
+          <div class="cartao centralizado">
+            <h2>Conexão</h2>
+            <div id="estado-zap" class="estado-zap">—</div>
+            <img id="qr" class="qr oculto" alt="QR code para conectar o WhatsApp" />
+            <div class="barra-acoes sem-borda">
+              <button class="botao principal" id="conectar-zap">Conectar</button>
+              <button class="botao perigo" id="sair-zap">Desconectar</button>
+            </div>
+            <p class="dica">
+              O celular precisa seguir com internet. A sessão fica gravada em
+              <code>dados/sessao/</code>, então o QR só é lido na primeira vez.
+            </p>
+          </div>
+
+          <div class="cartao">
+            <h2>Conversas</h2>
+            <div id="aviso-ruido" class="alerta oculto">
+              <span id="texto-ruido"></span>
+              <button class="botao" id="limpar-ruido" type="button">Limpar</button>
+            </div>
+            <div id="aviso-atendente" class="alerta oculto">
+              <span id="texto-atendente"></span>
+              <button class="botao" id="devolver-atendente" type="button">Devolver ao atendente</button>
+            </div>
+            <label class="checagem"><input type="checkbox" id="so-leads" checked /> Só quem está na base</label>
+            <label class="checagem"><input type="checkbox" id="outras-contas" /> Ver outras contas (histórico)</label>
+            <select id="lista-conversas"></select>
+            <div class="barra-acoes sem-borda linha-conversas">
+              <button class="botao" id="resolver-nomes" type="button">Buscar nomes</button>
+              <span class="dica" id="contagem-conversas">Pergunta ao WhatsApp quem é quem nas conversas sem nome.</span>
+            </div>
+            <div id="mensagens" class="mensagens"></div>
+            <select id="resposta-rapida" class="resposta-rapida">
+              <option value="">Resposta rápida…</option>
+            </select>
+            <div id="respostas-prontas" class="respostas-prontas"></div>
+            <form id="form-resposta" class="linha-resposta">
+              <textarea id="texto-resposta" rows="3" placeholder="Responder…"></textarea>
+              <button class="botao principal" type="submit">Enviar</button>
+            </form>
+            <p class="dica">
+              As respostas rápidas são os mesmos modelos da tela Automação, já com
+              as variáveis trocadas pelos dados deste lead. O til antes do nome
+              marca quem ainda não está na base como lead. Os botões acima do
+              campo de resposta copiam prontas de modelo — SIM, preço — direto
+              pra área de transferência, sem preencher o campo sozinhas.
+            </p>
+          </div>
+
+          <div class="cartao largo">
+            <h2>Diagnóstico do atendente</h2>
+            <p class="dica">
+              Toda mensagem que chega gera uma linha aqui: se o atendente
+              respondeu ou por que ignorou. Nunca mostra o texto da conversa,
+              só a decisão.
+            </p>
+            <div class="barra-acoes sem-borda">
+              <button class="botao" id="atualizar-diagnostico" type="button">Atualizar</button>
+            </div>
+            <div id="diagnostico-atendente" class="diagnostico-atendente"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ------------------------------------------------ configurações -->
+      <section class="tela" data-tela="configuracoes">
+        <header class="cabecalho">
+          <h1>Configurações</h1>
+          <p>O que se configura uma vez: a chave do Google e quem pediu para sair.</p>
+        </header>
+
+        <div class="cartao">
+          <h2>Google Places</h2>
+          <p class="dica">
+            É a chave que faz o garimpo funcionar. Precisa da <b>Places API
+            (New)</b> ativa e do faturamento ligado no projeto do Google Cloud.
+          </p>
+          <label>
+            Chave
+            <input data-config="googleApiKey" placeholder="cole a chave aqui" autocomplete="off" />
+            <small id="origem-chave"></small>
+          </label>
+          <div class="barra-acoes sem-borda">
+            <button class="botao principal" data-salvar-ajustes type="button">Salvar chave</button>
+            <button class="botao" id="testar-google" type="button">Testar conexão</button>
+            <span id="resultado-teste" class="dica"></span>
+          </div>
+        </div>
+
+        <div class="cartao">
+          <h2>Atendente</h2>
+          <p class="dica">
+            Responde no lugar do responsável quando um lead já abordado escreve de
+            volta. A chave da OpenAI mora só no <code>.env</code>, nunca nesta
+            tela. <span id="atendente-status-chave"></span>
+          </p>
+          <label class="checagem">
+            <input type="checkbox" id="atendente-ativo" /> Ligado
+          </label>
+          <label>
+            Só responde a estes números (modo de teste)
+            <input id="atendente-somente-numeros" placeholder="(11) 90000-0000, (11) 90000-0001" />
+          </label>
+          <p class="dica">
+            Preenchido, o atendente só responde a esses números, não importa o
+            estágio — é assim que o responsável testa por dois dias antes de abrir
+            pra base inteira. Vazio, ele volta a valer só para quem já foi
+            abordado pela fila.
+          </p>
+          <div class="grade-ritmo">
+            <label>
+              Respostas por hora
+              <input type="number" id="atendente-max-hora" min="1" />
+            </label>
+            <label>
+              Por conversa, por dia
+              <input type="number" id="atendente-max-dia" min="1" />
+            </label>
+            <label>
+              Atraso mínimo
+              <span class="com-unidade">
+                <input type="number" id="atendente-atraso-min" min="1" />
+                <span>s</span>
+              </span>
+            </label>
+            <label>
+              Atraso máximo
+              <span class="com-unidade">
+                <input type="number" id="atendente-atraso-max" min="1" />
+                <span>s</span>
+              </span>
+            </label>
+          </div>
+          <label>
+            Avisar este número quando parar numa conversa
+            <input id="atendente-avisar-numero" placeholder="(11) 90000-0000" />
+          </label>
+          <div class="barra-acoes sem-borda">
+            <button class="botao principal" id="salvar-atendente" type="button">Salvar atendente</button>
+          </div>
+        </div>
+
+        <div class="cartao">
+          <h2>Quem pediu para sair</h2>
+          <p class="dica">
+            Número que entra aqui não recebe mais nada, mesmo que reapareça numa
+            busca. Quem responde pedindo para sair entra sozinho.
+          </p>
+          <form id="form-optout" class="linha-resposta">
+            <input id="numero-optout" placeholder="(11) 90000-0000" />
+            <button class="botao" type="submit">Adicionar</button>
+          </form>
+          <div id="lista-optout" class="mini-lista"></div>
+        </div>
+      </section>
+
+    <!-- Cadastro manual de lead -->
+    <dialog id="dialogo-lead">
+      <form method="dialog" class="cartao dialogo">
+        <h2>Novo lead</h2>
+        <p class="dica">
+          Para indicação, cartão recebido e empresa que não está no Maps. Só o
+          nome é obrigatório, mas sem telefone celular ele não entra em campanha.
+        </p>
+
+        <div class="puxar-maps">
+          <label class="cresce">
+            Link do Google Maps
+            <input id="lead-link-maps" placeholder="https://maps.app.goo.gl/… ou o endereço longo da ficha" />
+          </label>
+          <button class="botao" id="puxar-maps" type="button">Trazer dados</button>
+        </div>
+        <p class="dica" id="resultado-maps">
+          Está na ficha do Maps? Cole o link e o sistema preenche o resto —
+          telefone, site, categoria, nota e avaliações —, do mesmo jeito que a
+          busca por categoria faria. Custa uma requisição da cota.
+        </p>
+
+        <div class="grade-lead">
+          <label class="largo">
+            Empresa
+            <input id="lead-nome" placeholder="Padaria Aurora" required />
+          </label>
+          <label>
+            Telefone
+            <input id="lead-telefone" placeholder="(11) 90000-0000" />
+          </label>
+          <label>
+            Categoria
+            <input id="lead-categoria" placeholder="Padaria" list="lista-categorias-datalist" />
+          </label>
+          <label>
+            Cidade
+            <input id="lead-cidade" placeholder="Cidade Exemplo" />
+          </label>
+          <label>
+            Bairro
+            <input id="lead-bairro" placeholder="Centro" />
+          </label>
+          <label>
+            Site
+            <input id="lead-site" placeholder="deixe vazio se não tem" />
+          </label>
+          <label>
+            Instagram
+            <input id="lead-instagram" placeholder="@padariaaurora" />
+          </label>
+          <label>
+            E-mail
+            <input id="lead-email" placeholder="contato@empresa.example" />
+          </label>
+          <label>
+            Site de demonstração
+            <input id="lead-demo" placeholder="URL provisória que você montou" />
+          </label>
+          <label class="largo">
+            Observação
+            <textarea id="lead-notas" rows="3" placeholder="Onde conheceu, o que conversaram"></textarea>
+          </label>
+        </div>
+        <div class="barra-acoes sem-borda">
+          <button class="botao" value="cancelar">Cancelar</button>
+          <button class="botao principal" id="salvar-lead" value="salvar">Cadastrar</button>
+        </div>
+      </form>
+    </dialog>
+    <datalist id="lista-categorias-datalist"></datalist>
+
+    <!-- Diálogo de campanha -->
+    <dialog id="dialogo-campanha">
+      <form method="dialog" class="cartao dialogo">
+        <h2>Adicionar à fila</h2>
+        <p id="resumo-campanha" class="dica"></p>
+        <select id="modelo-campanha"></select>
+        <textarea id="texto-campanha" rows="8"></textarea>
+        <textarea id="variacao2-campanha" rows="6" placeholder="Variação 2 (opcional)"></textarea>
+        <textarea id="variacao3-campanha" rows="6" placeholder="Variação 3 (opcional)"></textarea>
+        <p class="dica">
+          Até três variações. Preenchidas, a fila sorteia uma por envio em vez
+          de mandar sempre a mesma frase.
+        </p>
+        <label class="checagem">
+          <input type="checkbox" id="incluir-ja-contatados" />
+          Incluir quem já recebeu mensagem antes
+        </label>
+        <p class="dica">
+          Desmarcado, quem já foi abordado é recusado com a data. Marque só
+          quando a intenção for mesmo um follow-up.
+        </p>
+        <div id="previa-campanha" class="previa"></div>
+        <div class="barra-acoes sem-borda">
+          <button class="botao" value="cancelar">Cancelar</button>
+          <button class="botao principal" id="confirmar-campanha" value="enviar">
+            Confirmar
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Barra de servidor fora do ar. Ocupa o topo inteiro de propósito: sem
+         ela, a tela mostra listas vazias e parece que os dados sumiram. -->
+    <div id="barra-offline" class="barra-offline oculto">
+      <strong>O servidor parou.</strong>
+      <span>
+        Nada foi perdido — os leads estão no arquivo. Feche a janela do terminal e
+        abra o programa de novo (<code>npm start</code>).
+      </span>
+      <button class="botao" id="tentar-de-novo" type="button">Tentar de novo</button>
+    </div>
+
+    <div id="brinde" class="brinde oculto"></div>
+
+    <script src="/vendor/leaflet/leaflet.js"></script>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

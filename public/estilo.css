@@ -1,0 +1,1549 @@
+/* Paleta: azul como forma, preto absoluto, branco frio.
+   O azul claro nunca é texto sobre fundo escuro — reprova em contraste. */
+
+:root {
+  color-scheme: light;
+
+  /* Destaque. O azul é o mesmo nos dois temas: ele é forma, não texto. */
+  --azul: #2f6bff;
+  --azul-forte: #1d4fd8;
+
+  /* Azul de área grande: um tom um pouco mais fechado que o de destaque, para
+     o preenchimento de blocos não vibrar na borda sobre fundo escuro. */
+  --azul-bloco: #2a56d8;
+  --azul-bloco-forte: #2145b0;
+  --preto: #000000;
+
+  /* Superfícies e traço */
+  --fundo: #f7f8fc;
+  --superficie: #ffffff;
+  --superficie-2: #f0f2f8;
+  --linha: #dfe3ee;
+
+  /* Texto */
+  --texto: #000000;
+  --cinza: #6b7280;
+  --frio: #9aa1ae;
+
+  /* Azul legível como TEXTO. Sobre fundo escuro o azul de destaque reprova em
+     contraste, então o tema escuro troca este token e só ele. */
+  --azul-texto: #2f6bff;
+  --azul-fraco: #e8ebff;
+
+  /* Estados */
+  --quente: #0b8f3a;
+  --morno: #b7791f;
+  --perigo: #c02626;
+  --perigo-fraco: #fdeaea;
+  --perigo-linha: #f0c9c9;
+  --aviso-fundo: #fff5d6;
+  --aviso-linha: #f0dfa0;
+
+  /* A lateral acompanha o tema: clara com logotipo preto, escura com o branco. */
+  --lateral: #ffffff;
+  --lateral-hover: #f0f2f8;
+  --lateral-texto: #4b5563;
+  --lateral-forte: #000000;
+  --lateral-fraco: #9aa1ae;
+  --lateral-linha: #dfe3ee;
+
+  /* Aviso flutuante: precisa contrastar com a página, não com a marca. */
+  --brinde-fundo: #000000;
+  --brinde-texto: #ffffff;
+
+  --sombra: rgba(0, 0, 0, 0.45);
+
+  --raio: 10px;
+  --fonte: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+/* Tema escuro. Só os tokens mudam — nenhuma regra de componente sabe que ele
+   existe, e é por isso que a tela inteira acompanha em vez de metade dela. */
+[data-tema='escuro'] {
+  color-scheme: dark;
+
+  --fundo: #0a0b10;
+  --superficie: #12141b;
+  --superficie-2: #1a1c22;
+  --linha: #262a35;
+
+  --texto: #f7f8fc;
+  --cinza: #9aa1ae;
+  --frio: #6b7280;
+
+  --azul-texto: #8fa3ff;
+  --azul-fraco: #161c4d;
+  --azul-bloco: #2138b4;
+  --azul-bloco-forte: #182a8c;
+
+  --quente: #3dd07a;
+  --morno: #e0a93b;
+  --perigo: #ff6b6b;
+  --perigo-fraco: #2a1416;
+  --perigo-linha: #4a2226;
+  --aviso-fundo: #241f0d;
+  --aviso-linha: #4a411c;
+
+  --brinde-fundo: #f7f8fc;
+  --brinde-texto: #0a0b10;
+
+  --lateral: #000000;
+  --lateral-hover: #141414;
+  --lateral-texto: #c9ccd6;
+  --lateral-forte: #ffffff;
+  --lateral-fraco: #9aa1ae;
+  --lateral-linha: #262a35;
+
+  --sombra: rgba(0, 0, 0, 0.65);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 232px 1fr;
+  min-height: 100vh;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--fonte);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ------------------------------------------------------------- lateral */
+
+.lateral {
+  background: var(--lateral);
+  color: var(--lateral-forte);
+  border-right: 1px solid var(--lateral-linha);
+  /* O logotipo estava encostando no topo da janela. */
+  padding: 38px 18px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.marca {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0 4px;
+}
+
+/* O SVG já vem recortado no limite da tinta, então a largura manda e a altura
+   acompanha. O fundo do logotipo é transparente e ele foi desenhado para
+   fundo escuro — é a lateral preta, não a área clara. */
+/* Os dois logotipos ocupam a MESMA célula do grid e trocam por opacidade.
+   Com display:none não há esvanecimento possível, e sair de um para o outro
+   seco é o que fazia a troca de tema parecer defeito. */
+.marca-logos {
+  display: grid;
+  width: 190px;
+  max-width: 100%;
+}
+
+.marca-logo {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: opacity 260ms ease;
+}
+
+/* A versão escura é o padrão para o caso de o script do tema não rodar: assim
+   sai o logotipo errado, nunca nenhum logotipo. */
+.marca-logo-escuro {
+  opacity: 1;
+}
+
+.marca-logo-claro {
+  opacity: 0;
+}
+
+[data-tema='claro'] .marca-logo-escuro {
+  opacity: 0;
+}
+
+[data-tema='claro'] .marca-logo-claro {
+  opacity: 1;
+}
+
+/* Divisória entre o trabalho do dia e a maquinaria de disparo. */
+.divisoria {
+  height: 1px;
+  background: var(--lateral-linha);
+  margin: 12px 12px;
+}
+
+.botao-tema {
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  border: 1px solid var(--lateral-linha);
+  cursor: pointer;
+  color: var(--lateral-texto);
+}
+
+.botao-tema:hover {
+  color: var(--lateral-forte);
+  border-color: var(--lateral-forte);
+}
+
+.marca small {
+  color: var(--lateral-fraco);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  /* Respiro entre a marca e o menu, somado ao gap da lateral. Sem ele o
+     logotipo e o primeiro botão brigam por atenção. */
+  margin-top: 16px;
+}
+
+.aba {
+  background: none;
+  border: 0;
+  color: var(--lateral-texto);
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: var(--raio);
+  font: inherit;
+  cursor: pointer;
+}
+
+.aba:hover {
+  background: var(--lateral-hover);
+  color: var(--lateral-forte);
+}
+
+.aba.ativa {
+  background: var(--azul-bloco);
+  color: #fff;
+}
+
+/* Item filho de Leads. Recuo e corpo menor dizem a hierarquia sem borda nova:
+   é a mesma tela, com um filtro travado. */
+.aba.sub {
+  padding-left: 28px;
+  font-size: 13px;
+}
+
+/* Neto de Leads: os favoritos que já viraram cliente. Um degrau a mais de
+   recuo, porque é sub-lista de Favoritos e não irmã dela. */
+.aba.sub-sub {
+  padding-left: 44px;
+  font-size: 13px;
+}
+
+.rodape-lateral {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pilula {
+  background: var(--lateral-hover);
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 12px;
+  color: var(--lateral-texto);
+}
+
+.pilula.ligado {
+  background: var(--azul-bloco);
+  color: #fff;
+}
+
+/* --------------------------------------------------------------- telas */
+
+main {
+  padding: 28px 32px 60px;
+  width: 100%;
+  /* Os campos são onde o trabalho acontece; 1280 os deixava estreitos num
+     monitor grande. O teto continua existindo para a linha de texto não virar
+     um parágrafo de ponta a ponta da tela. */
+  max-width: 1660px;
+  margin: 0 auto;
+}
+
+.tela {
+  display: none;
+}
+
+.tela.ativa {
+  display: block;
+}
+
+.cabecalho {
+  margin-bottom: 18px;
+}
+
+.cabecalho h1 {
+  margin: 0;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+
+.cabecalho p {
+  margin: 4px 0 0;
+  color: var(--cinza);
+}
+
+.cartao {
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.cartao h2 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cinza);
+}
+
+.painel-duplo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 980px) {
+  body {
+    grid-template-columns: 1fr;
+  }
+  .lateral {
+    height: auto;
+    position: static;
+  }
+  .painel-duplo {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ----------------------------------------------------------- formulários */
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cinza);
+}
+
+.opcional {
+  font-weight: 400;
+  color: var(--frio);
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  color: var(--texto);
+  padding: 9px 11px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: var(--superficie);
+  width: 100%;
+}
+
+/* Cursor não é caixa de texto. Sem esta exceção ele herda padding e borda do
+   bloco acima e ocupa três vezes a altura que precisa, esticando a linha de
+   filtros inteira. */
+input[type='range'] {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  height: 18px;
+  accent-color: var(--azul);
+}
+
+input[type='checkbox'] {
+  padding: 0;
+  width: auto;
+  accent-color: var(--azul);
+}
+
+textarea {
+  resize: vertical;
+  line-height: 1.55;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--azul);
+  outline-offset: 1px;
+  border-color: var(--azul);
+}
+
+.grade-busca {
+  display: grid;
+  grid-template-columns: 2fr 1.2fr 1.2fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.grade-config {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  align-items: end;
+}
+
+.grade-agenda {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 14px;
+}
+
+.largo {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 860px) {
+  .grade-busca,
+  .grade-config,
+  .grade-agenda {
+    grid-template-columns: 1fr;
+  }
+}
+
+.botao {
+  font: inherit;
+  font-weight: 600;
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--linha);
+  background: var(--superficie);
+  color: var(--texto);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.botao:hover {
+  border-color: var(--texto);
+}
+
+.botao.principal {
+  background: var(--azul-bloco);
+  border-color: var(--azul-bloco);
+  color: #fff;
+}
+
+.botao.principal:hover {
+  background: var(--azul-bloco-forte);
+}
+
+.botao.perigo {
+  color: var(--perigo);
+  border-color: var(--perigo-linha);
+}
+
+.botao:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.checagem {
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  font-weight: 500;
+  color: var(--texto);
+}
+
+.checagem input {
+  width: auto;
+}
+
+.faixa {
+  min-width: 190px;
+}
+
+.faixa output {
+  font-weight: 700;
+  color: var(--azul-texto);
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.filtros #filtro-busca {
+  /* Cresce com a tela: é o campo mais usado da lista de leads. */
+  flex: 1 1 380px;
+  min-width: 260px;
+}
+
+.filtros select {
+  width: auto;
+}
+
+.separador {
+  flex: 1;
+}
+
+.barra-acoes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--linha);
+  margin-bottom: 12px;
+}
+
+.barra-acoes.sem-borda {
+  border: 0;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+.contagem {
+  color: var(--cinza);
+  font-size: 12px;
+}
+
+/* --------------------------------------------------------------- listas */
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: auto 64px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-left: 4px solid var(--frio);
+  border-radius: var(--raio);
+  padding: 12px 14px;
+}
+
+.item.quente {
+  border-left-color: var(--quente);
+}
+
+.item.morno {
+  border-left-color: var(--morno);
+}
+
+.item.repetido {
+  background: var(--superficie-2);
+}
+
+.score {
+  font-size: 22px;
+  font-weight: 800;
+  text-align: center;
+  letter-spacing: -0.03em;
+}
+
+.item-titulo {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.item-linha {
+  color: var(--cinza);
+  font-size: 12.5px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.marca-texto {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--superficie-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.marca-texto.destaque {
+  background: var(--azul-fraco);
+  color: var(--azul-texto);
+}
+
+.marca-texto.alerta {
+  background: var(--perigo-fraco);
+  color: var(--perigo);
+}
+
+.item-acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.item-acoes select {
+  width: auto;
+  padding: 6px 8px;
+  font-size: 12.5px;
+}
+
+.mini-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.mini-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+}
+
+.mini-item b {
+  font-weight: 700;
+}
+
+.mini-item .estado {
+  color: var(--cinza);
+  font-size: 11.5px;
+}
+
+/* ------------------------------------------------------------ whatsapp */
+
+.centralizado {
+  text-align: center;
+}
+
+.estado-zap,
+.estado-fila {
+  background: var(--superficie-2);
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 13px;
+  margin-bottom: 12px;
+  white-space: pre-line;
+}
+
+.qr {
+  width: 260px;
+  height: 260px;
+  margin: 0 auto 12px;
+  display: block;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+}
+
+.mensagens {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 300px;
+  overflow-y: auto;
+  padding: 10px;
+  background: var(--superficie-2);
+  border-radius: 8px;
+  margin: 12px 0;
+}
+
+.balao {
+  max-width: 78%;
+  padding: 8px 11px;
+  border-radius: 12px;
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+
+.balao.saida {
+  align-self: flex-end;
+  background: var(--azul-bloco);
+  color: #fff;
+}
+
+.balao.entrada {
+  align-self: flex-start;
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+}
+
+.balao .hora {
+  display: block;
+  font-size: 10.5px;
+  opacity: 0.7;
+  margin-top: 3px;
+}
+
+.linha-resposta {
+  display: flex;
+  gap: 8px;
+}
+
+/* ------------------------------------------------------------- diversos */
+
+.dica {
+  color: var(--cinza);
+  font-size: 12px;
+  margin: 8px 0 0;
+}
+
+.dica code {
+  background: var(--superficie-2);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.alerta {
+  background: var(--aviso-fundo);
+  border: 1px solid var(--aviso-linha);
+  border-radius: var(--raio);
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+
+.resumo {
+  color: var(--cinza);
+  margin-bottom: 10px;
+}
+
+.previa {
+  background: var(--superficie-2);
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 13px;
+  white-space: pre-wrap;
+  margin: 10px 0;
+  min-height: 60px;
+}
+
+.oculto {
+  display: none !important;
+}
+
+dialog {
+  border: 0;
+  background: none;
+  padding: 0;
+  max-width: 620px;
+  width: 92vw;
+}
+
+dialog::backdrop {
+  background: var(--sombra);
+}
+
+.dialogo {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.brinde {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  background: var(--brinde-fundo);
+  color: var(--brinde-texto);
+  padding: 12px 18px;
+  border-radius: var(--raio);
+  font-size: 13px;
+  max-width: 380px;
+  white-space: pre-line;
+  z-index: 10;
+}
+
+.brinde.erro {
+  background: var(--perigo);
+  color: #fff;
+}
+
+/* ------------------------------------------------------- buscar leads */
+
+/* O mapa sangra até a borda do cartão, cancelando o respiro interno dele.
+   Assim ele fica alinhado com o título acima em vez de flutuar recuado. */
+.mapa {
+  height: 420px;
+  margin: 0 -18px 14px;
+  border-top: 1px solid var(--linha);
+  border-bottom: 1px solid var(--linha);
+  /* O Leaflet desenha painéis empilhados; sem isso os cantos vazam. */
+  overflow: hidden;
+  z-index: 0;
+}
+
+@media (max-width: 860px) {
+  .mapa {
+    height: 300px;
+  }
+}
+
+.linha-local {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+
+.linha-local label {
+  flex: 1 1 240px;
+}
+
+.painel-busca {
+  display: grid;
+  /* A coluna de nichos é onde se clica muito; a da direita são controles de
+     tamanho fixo e não ganha nada crescendo junto. */
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1200px) {
+  .painel-busca {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+
+.coluna-direita {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (max-width: 980px) {
+  .painel-busca {
+    grid-template-columns: 1fr;
+  }
+}
+
+.categorias {
+  margin-top: 12px;
+  max-height: 460px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.grupo-categoria {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--frio);
+  margin: 14px 0 8px;
+}
+
+.grupo-categoria:first-child {
+  margin-top: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  font: inherit;
+  font-size: 12.5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--linha);
+  background: var(--superficie);
+  color: var(--texto);
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--texto);
+}
+
+/* Categoria de alto ticket, no catálogo de autônomos. Só a borda e um fundo
+   quase branco: o chip precisa saltar da fileira sem parecer já marcado, e
+   quem marca de verdade é o `.ativa` logo abaixo, que preenche.
+
+   `--azul-texto` em vez de `--azul` porque no tema escuro o azul da marca é
+   quase invisível contra a superfície; o token já resolve os dois temas. */
+.chip.alvo {
+  border-color: var(--azul-texto);
+  background: var(--azul-fraco);
+}
+
+/* Vem depois do `.alvo` de propósito: mesma especificidade, e quem está
+   marcado tem de vencer o destaque de sugestão. */
+.chip.ativa {
+  background: var(--azul-bloco);
+  border-color: var(--azul-bloco);
+  color: #fff;
+}
+
+/* Rótulo de cada alternador dentro do cartão "Como buscar". Dois controles no
+   mesmo cartão precisam dizer qual é qual; um cartão só, com um alternador, não
+   precisava. */
+.rotulo-alternador {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cinza);
+  margin: 12px 0 5px;
+}
+
+.cartao .rotulo-alternador:first-of-type {
+  margin-top: 0;
+}
+
+.alternador {
+  display: flex;
+  gap: 6px;
+}
+
+.alternador .opcao {
+  flex: 1;
+  font: inherit;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--linha);
+  background: var(--superficie);
+  color: var(--texto);
+  cursor: pointer;
+}
+
+.alternador .opcao.ativa {
+  background: var(--azul-bloco);
+  border-color: var(--azul-bloco);
+  color: #fff;
+}
+
+.barra-cota {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--superficie-2);
+  overflow: hidden;
+}
+
+.barra-cota span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--azul-bloco);
+  transition: width 0.3s;
+}
+
+.barra-cota.esgotando span {
+  background: var(--perigo);
+}
+
+.botao.grande {
+  width: 100%;
+  padding: 13px 16px;
+  font-size: 15px;
+}
+
+.linha-teste {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#resultado-teste.ok {
+  color: var(--quente);
+  font-weight: 600;
+}
+
+#resultado-teste.falhou {
+  color: var(--perigo);
+  font-weight: 600;
+}
+
+.resposta-rapida {
+  margin-bottom: 8px;
+}
+
+.respostas-prontas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.botao.mini {
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.linha-resposta textarea {
+  resize: vertical;
+}
+
+/* O atalho do link do Maps, acima do formulário. Fica em cima porque é o
+   caminho curto: quem tem ficha no Google não devia digitar nada, e os campos
+   abaixo existem para quem não tem. */
+.puxar-maps {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  margin-top: 12px;
+}
+
+.puxar-maps .cresce {
+  flex: 1 1 auto;
+}
+
+/* O que o link trouxe deixa de ser instrução e passa a ser dado do lead — cor
+   de texto normal, para ele ser lido antes de o responsável clicar em Cadastrar. */
+.dica.destaque {
+  color: var(--texto);
+}
+
+.grade-lead {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+/* Dois cursores de score, um por cima do outro. Mais direto que dois campos
+   numéricos e deixa a faixa visível de relance. */
+.dois-cursores {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dois-cursores input {
+  margin: 0;
+}
+
+/* Botões de ação na linha do lead: abrir a conversa, o site, o Maps. */
+.item-acoes .acao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--linha);
+  background: var(--superficie);
+  color: var(--texto);
+  text-decoration: none;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.item-acoes .acao:hover {
+  border-color: var(--texto);
+}
+
+.item-acoes .acao.zap {
+  border-color: var(--quente);
+  color: var(--quente);
+}
+
+.item-acoes .acao.desligado {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* A estrela do lead. Apagada é contorno, marcada é cheia — a diferença de
+   forma faz o trabalho sozinha, e a cor só reforça. */
+.item-acoes .acao.estrela {
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--cinza);
+  opacity: 0.6;
+}
+
+.item-acoes .acao.estrela:hover {
+  opacity: 1;
+}
+
+.item-acoes .acao.estrela.ligada {
+  opacity: 1;
+  color: var(--morno);
+  border-color: var(--morno);
+}
+
+/* Copiar o prompt do projeto e marcar o site como entregue. Mesma gramática da
+   estrela: apagado é ação disponível, aceso é estado ligado. */
+.item-acoes .acao.prompt,
+.item-acoes .acao.entregue {
+  cursor: pointer;
+  font-size: 15px;
+  color: var(--cinza);
+  opacity: 0.6;
+}
+
+.item-acoes .acao.prompt:hover,
+.item-acoes .acao.entregue:hover {
+  opacity: 1;
+}
+
+/* Abordar no WhatsApp. Só existe na tela Site pronto: é o passo 3, e oferecer
+   "abordar" na lista de garimpo convidaria a mandar mensagem antes de existir
+   site para mostrar. Aceso desde sempre, porque ali é o botão que se procura. */
+body:not([data-vista='site-pronto']) .item-acoes .acao.abordar {
+  display: none;
+}
+
+/* Reunião marcada. Mesma regra do botão de abordar: só faz sentido no passo
+   de venda, onde a conversa já está andando. */
+body:not([data-vista='site-pronto']) .item-acoes input.reuniao {
+  display: none;
+}
+
+.item-acoes input.reuniao {
+  padding: 5px 6px;
+  font-size: 12px;
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+  color: inherit;
+  background: transparent;
+}
+
+.item-acoes .acao.abordar {
+  cursor: pointer;
+  font-size: 15px;
+  color: var(--quente);
+  border-color: var(--quente);
+}
+
+.item-acoes .acao.entregue.ligada {
+  opacity: 1;
+  color: var(--quente);
+  border-color: var(--quente);
+}
+
+/* ------------------------------------------- os três passos da produção
+
+   Leads, Favoritos e Site pronto são a mesma tela mostrando três momentos do
+   mesmo trabalho: garimpar, produzir, vender. Cada passo mostra só o controle
+   que serve a ele — o filtro de cidade não decide nada depois que o lead já
+   foi escolhido, e ficar lá só dá o que ler.
+
+   A regra é de exibição, não de estado: os campos escondidos continuam no DOM
+   e são zerados pela navegação, então nunca filtram por baixo do pano. */
+body[data-vista='favoritos'] .so-garimpo,
+body[data-vista='site-pronto'] .so-garimpo,
+body[data-vista='leads'] .fora-do-garimpo {
+  display: none;
+}
+
+/* Onde este passo fica na linha de produção. Uma linha, direto abaixo do
+   título, porque a pergunta "o que eu faço aqui?" precisa morrer na entrada. */
+.passo-vista {
+  color: var(--cinza);
+  font-size: 13px;
+  margin: 4px 0 0;
+  max-width: 68ch;
+}
+
+/* Filtro de estado do site dentro da linha de atalhos. O rótulo e o campo
+   ficam lado a lado porque é filtro curto, não pergunta de formulário. */
+.checagem.seletor-embutido {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Campo que a busca vai ignorar porque existe ponto no mapa. Riscar é mais
+   honesto que apagar: o texto continua lá quando o ponto for removido. */
+.ignorado {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+/* Nome de tratamento editável na lista de leads. Parece texto até receber o
+   foco — o campo precisa convidar à correção sem virar um formulário. */
+.nome-curto {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 2px 6px;
+  margin-left: -6px;
+  border-radius: 6px;
+}
+
+.nome-curto:hover {
+  border-color: var(--linha);
+}
+
+.nome-curto:focus {
+  background: var(--superficie);
+  border-color: var(--azul);
+}
+
+.nome-original {
+  font-size: 11.5px;
+  color: var(--frio);
+  margin: 1px 0 2px;
+}
+
+/* Painel de filtro e painel de seleção da tela de Leads. São dois cartões
+   colados de propósito: filtrar e agir sobre o filtrado é um movimento só. */
+.painel-filtros,
+.painel-selecao {
+  padding: 14px 18px;
+}
+
+.painel-filtros {
+  margin-bottom: 8px;
+}
+
+.linha-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+
+.linha-filtros + .linha-filtros {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linha);
+}
+
+.linha-filtros label {
+  min-width: 150px;
+}
+
+.linha-filtros .cresce {
+  flex: 1 1 260px;
+}
+
+.atalhos-filtro {
+  align-items: center;
+}
+
+.atalhos-filtro .checagem {
+  min-width: 0;
+}
+
+/* Dois campos numéricos em vez de dois cursores: digitar 70 é mais rápido e
+   mais exato que arrastar até 70, e a altura acompanha a dos outros campos em
+   vez de esticar a linha inteira. */
+.faixa-score {
+  width: 170px;
+  flex: none;
+}
+
+.par-numeros {
+  display: flex;
+  gap: 6px;
+}
+
+.par-numeros input {
+  text-align: center;
+  padding: 9px 4px;
+}
+
+.contagem-forte {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.acao-em-lote {
+  width: auto;
+  min-width: 190px;
+}
+
+/* Formulários largos. O mínimo é alto de propósito: com mínimo baixo o
+   auto-fit cria coluna demais e os campos ficam MAIS estreitos numa tela
+   grande, que é o oposto do que se quer. */
+.grade-config {
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.grade-agenda {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.grade-busca {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1fr) auto;
+}
+
+/* A caixa de mensagem é onde se escreve de verdade; merece mais altura que o
+   resto do formulário. */
+#texto-modelo,
+#texto-campanha {
+  min-height: 200px;
+}
+
+.mensagens {
+  height: 380px;
+}
+
+/* Bloco "Diagnóstico do atendente" — uma linha por decisão, mais recente no
+   topo. Nunca mostra texto de mensagem, só metadado, então não precisa de
+   muito espaço por linha. */
+.diagnostico-atendente {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 320px;
+  overflow-y: auto;
+  font-size: 12.5px;
+}
+
+.diagnostico-atendente .linha-diagnostico {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: baseline;
+  padding: 6px 8px;
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+  background: var(--superficie-2);
+}
+
+.diagnostico-atendente .decisao {
+  font-weight: 600;
+}
+
+.diagnostico-atendente .decisao.respondeu,
+.diagnostico-atendente .decisao.simulado {
+  color: var(--quente);
+}
+
+.diagnostico-atendente .decisao.erro {
+  color: var(--perigo);
+}
+
+.diagnostico-atendente .decisao.humano {
+  color: var(--morno);
+}
+
+.diagnostico-atendente .meta {
+  color: var(--cinza);
+}
+
+/* O mapa é uma imagem clara e no tema escuro vira um holofote no meio da tela.
+   O filtro escurece as fotos sem mexer nos marcadores, que são desenhados por
+   cima em SVG. */
+[data-tema='escuro'] .leaflet-tile {
+  filter: brightness(0.72) saturate(0.75) contrast(1.05);
+}
+
+[data-tema='escuro'] .leaflet-container {
+  background: var(--superficie-2);
+}
+
+[data-tema='escuro'] .leaflet-control-zoom a {
+  background: var(--superficie);
+  color: var(--texto);
+  border-color: var(--linha);
+}
+
+/* Esvanecimento da troca de tema.
+   A transição é ligada só durante a troca, por uma classe temporária. Deixá-la
+   sempre ativa faria todo hover e todo foco da tela ficarem com 260ms de
+   atraso, o que dá sensação de interface travada. */
+.trocando-tema *,
+.trocando-tema *::before,
+.trocando-tema *::after {
+  transition:
+    background-color 260ms ease,
+    border-color 260ms ease,
+    color 260ms ease,
+    fill 260ms ease,
+    filter 260ms ease,
+    /* opacity precisa entrar aqui: este bloco é !important e, sem ela, ele
+       sobrescreve a transição do logotipo e a troca vira um corte seco. */
+    opacity 260ms ease !important;
+}
+
+/* Quem pediu menos movimento no sistema não recebe o esvanecimento. */
+@media (prefers-reduced-motion: reduce) {
+  .marca-logo,
+  .trocando-tema *,
+  .trocando-tema *::before,
+  .trocando-tema *::after {
+    transition: none !important;
+  }
+}
+
+/* ------------------------------------------------------- painel da esteira */
+
+/* O interruptor é a primeira coisa da tela de Automação: a pergunta que
+   importa ao abrir ali é se está saindo mensagem agora ou não. */
+.painel-esteira {
+  border-left: 4px solid var(--linha);
+}
+
+.estado-esteira {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.estado-esteira strong {
+  font-size: 15px;
+}
+
+.estado-esteira strong.ligada {
+  color: var(--quente);
+}
+
+.grade-ritmo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+/* Campo com a unidade colada: "40 s" lê melhor que um número solto num
+   formulário que também tem horário e quantidade. */
+.com-unidade {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.com-unidade span {
+  color: var(--cinza);
+  font-size: 12px;
+}
+
+/* Bloco filho dentro de um cartão. Existe para a saída de descadastro ficar
+   colada na mensagem que ela acompanha, em vez de virar outro assunto. */
+.subsecao {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--linha);
+}
+
+.subsecao h3 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--frio);
+}
+
+.linha-conversas {
+  margin-top: 8px;
+}
+
+/* ------------------------------------------------------ servidor fora do ar */
+
+.barra-offline {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 20px;
+  background: var(--perigo);
+  color: #fff;
+  font-size: 13px;
+}
+
+.barra-offline .botao {
+  margin-left: auto;
+  background: #fff;
+  border-color: #fff;
+  color: var(--perigo);
+}
+
+/* Empurra a página para a barra não cobrir o cabeçalho. */
+body.offline main,
+body.offline .lateral {
+  padding-top: 62px;
+}
+
+/* ---------------------------------------------------- grade da Automação */
+
+/* A mensagem é onde se trabalha de verdade e recebe o dobro da largura. Ritmo
+   e fila são leitura rápida e empilham na coluna estreita, em vez de cada um
+   virar uma faixa de largura inteira com metade do espaço vazio. */
+.grade-automacao {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 16px;
+}
+
+/* A coluna da direita é um bloco só, com os cartões empilhados. Fazer cada um
+   ocupar uma célula do grid abria um vão de centenas de pixels entre eles,
+   porque a linha era esticada pelo cartão da mensagem ao lado. */
+.coluna-lateral {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.grade-automacao .cartao {
+  margin-bottom: 0;
+}
+
+@media (max-width: 1100px) {
+  .grade-automacao {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* O ritmo são seis campos pequenos: em duas colunas eles cabem sem esticar o
+   cartão, que antes ocupava uma faixa inteira para mostrar meia dúzia de
+   números. */
+.coluna-lateral .grade-ritmo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.coluna-lateral .grade-ritmo .checagem {
+  grid-column: 1 / -1;
+}
+
+.coluna-lateral .mini-lista {
+  max-height: 260px;
+}
+
+/* O editor cresce com o cartão em vez de ficar num campo fixo no meio de um
+   painel alto. */
+.coluna-larga #texto-modelo {
+  min-height: 240px;
+}
+
+/* Item da fila que já saiu ou falhou: fica na lista como histórico, mas não
+   disputa atenção com o que ainda vai sair. */
+.mini-item.concluido {
+  opacity: 0.5;
+}
