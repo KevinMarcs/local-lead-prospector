@@ -458,7 +458,7 @@ async function processarGrupo(alvo, textoJunto, { jid, numero, estagioAntes, sim
       return entrada;
     }
 
-    // "É robô?" não vai ao modelo: a resposta honesta é fixa (decisão 18) e
+    // "É robô?" não vai ao modelo: a resposta honesta é fixa e
     // sai do código, numa das variantes, sem gastar chamada nem correr o risco
     // de o modelo negar ser automático.
     if (PERGUNTA_ROBO.test(textoJunto)) {

@@ -895,7 +895,7 @@ dialog::backdrop {
    quase branco: o chip precisa saltar da fileira sem parecer já marcado, e
    quem marca de verdade é o `.ativa` logo abaixo, que preenche.
 
-   `--azul-texto` em vez de `--azul` porque no tema escuro o azul da marca é
+   `--azul-texto` em vez de `--azul` porque no tema escuro o azul de destaque é
    quase invisível contra a superfície; o token já resolve os dois temas. */
 .chip.alvo {
   border-color: var(--azul-texto);
@@ -1098,7 +1098,7 @@ dialog::backdrop {
   border-color: var(--morno);
 }
 
-/* Copiar o prompt do projeto e marcar o site como entregue. Mesma gramática da
+/* Copiar os dados do lead e marcar o site como entregue. Mesma gramática da
    estrela: apagado é ação disponível, aceso é estado ligado. */
 .item-acoes .acao.prompt,
 .item-acoes .acao.entregue {
