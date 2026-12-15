@@ -23,7 +23,7 @@ A local-first tool that finds local businesses on Google Places, scores them by 
 
 ## Full guide
 
-**[Step-by-step guide (English)](docs/en/GUIDE.md)**: install Node and Chrome, download the project, Google Cloud account, project, billing, key and spending limits, `.env`, first search, scoring, WhatsApp, backup and deletion, updating, and troubleshooting with the exact error messages. It assumes no programming knowledge and covers Windows and macOS.
+**[Step-by-step guide (English)](docs/en/GUIDE.md)**: install Node and Chrome, download the project, Google Cloud account, project, billing, key and spending limits, `.env`, first search, scoring, WhatsApp, backup and deletion, updating, and troubleshooting with the exact error messages. It assumes no programming knowledge and covers Windows.
 
 ## Quick start
 
@@ -36,11 +36,11 @@ npm ci
 npm start
 ```
 
-Then open <http://127.0.0.1:5757> and add your Google Places API (New) key under **Configurações**. Non-programmers: double-click `iniciar.bat` (Windows) or `iniciar.command` (macOS) instead; the guide explains how.
+Then open <http://127.0.0.1:5757> and add your Google Places API (New) key under **Configurações**. Non-programmers: double-click `iniciar.bat` (Windows) instead; the guide explains how.
 
-## Windows, macOS and Linux
+## Windows and Linux
 
-A [GitHub Actions workflow](.github/workflows/ci.yml) runs `npm ci`, `npm test` and starts the server with an empty database on Windows, macOS and Linux. That automatic run is the **only** macOS verification: it was not run by hand on a real Mac, and connecting WhatsApp on macOS and Linux is **untested**.
+A [GitHub Actions workflow](.github/workflows/ci.yml) runs `npm ci`, `npm test` and starts the server with an empty database on Windows and Linux. macOS is **not** supported or tested. Connecting WhatsApp is **untested** on every system.
 
 ## Responsible use
 

@@ -23,7 +23,7 @@ Ferramenta local que encontra empresas no Google Places, pontua cada uma pela ma
 
 ## Guia completo
 
-**[Guia passo a passo (português)](docs/pt-BR/GUIDE.md)**: instalar Node e Chrome, baixar o projeto, conta, projeto, faturamento, chave e limites de gasto no Google Cloud, `.env`, primeira busca, pontuação, WhatsApp, cópia e exclusão dos dados, atualização e problemas comuns com as mensagens de erro exatas. Não exige saber programar e cobre Windows e macOS.
+**[Guia passo a passo (português)](docs/pt-BR/GUIDE.md)**: instalar Node e Chrome, baixar o projeto, conta, projeto, faturamento, chave e limites de gasto no Google Cloud, `.env`, primeira busca, pontuação, WhatsApp, cópia e exclusão dos dados, atualização e problemas comuns com as mensagens de erro exatas. Não exige saber programar e cobre Windows.
 
 ## Início rápido
 
@@ -36,11 +36,11 @@ npm ci
 npm start
 ```
 
-Depois abra <http://127.0.0.1:5757> e cadastre a chave da Places API (New) em **Configurações**. Quem não programa: dê dois cliques em `iniciar.bat` (Windows) ou `iniciar.command` (macOS); o guia explica como.
+Depois abra <http://127.0.0.1:5757> e cadastre a chave da Places API (New) em **Configurações**. Quem não programa: dê dois cliques em `iniciar.bat` (Windows); o guia explica como.
 
-## Windows, macOS e Linux
+## Windows e Linux
 
-Um [workflow do GitHub Actions](.github/workflows/ci.yml) roda `npm ci`, `npm test` e sobe o servidor com banco vazio no Windows, no macOS e no Linux. Essa execução automática é a **única** verificação no macOS: não foi rodado à mão num Mac de verdade, e a conexão do WhatsApp no macOS e no Linux **não foi testada**.
+Um [workflow do GitHub Actions](.github/workflows/ci.yml) roda `npm ci`, `npm test` e sobe o servidor com banco vazio no Windows e no Linux. O macOS **não** é suportado nem testado. A conexão do WhatsApp **não foi testada** em nenhum sistema.
 
 ## Uso responsável
 
