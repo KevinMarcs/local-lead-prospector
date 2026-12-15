@@ -1,0 +1,35 @@
+{
+  "name": "local-lead-prospector",
+  "version": "0.1.0",
+  "description": "Local-first lead prospecting tool: find businesses on Google Places, score them by digital maturity, track a funnel and reach out over WhatsApp.",
+  "license": "MIT",
+  "author": "Kevin Marcacini",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KevinMarcs/local-lead-prospector.git"
+  },
+  "keywords": [
+    "lead-generation",
+    "prospecting",
+    "google-places",
+    "whatsapp",
+    "crm",
+    "local-business"
+  ],
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node src/selftest.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "leaflet": "^1.9.4",
+    "qrcode": "^1.5.4",
+    "whatsapp-web.js": "^1.26.0"
+  }
+}
