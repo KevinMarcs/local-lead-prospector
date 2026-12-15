@@ -1,8 +1,22 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/logo.svg">
+    <img alt="Local Lead Prospector" src="public/logo-claro.svg" width="320">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+  <img alt="Node.js 20 or newer" src="https://img.shields.io/badge/node-%3E%3D20-339933.svg">
+</p>
+
 # Local Lead Prospector
 
 [English](README.md) · **Português** · [Español](README.es.md)
 
 Ferramenta local que encontra empresas do seu bairro ou cidade no Google Places, pontua cada uma pela maturidade digital (quem não tem site sobe na lista), guarda o seu funil de vendas e pode enviar a primeira mensagem por WhatsApp. Roda no seu computador em `http://127.0.0.1:5757` e os dados que ela coleta ficam na sua máquina (exceto o que passa pelos serviços que você ligar, listados abaixo).
+
+<p align="center"><img alt="Tela de leads do Local Lead Prospector com dados fictícios de exemplo" src="docs/screenshot.png" width="900"></p>
 
 > A interface está em português do Brasil. Os modelos de mensagem, a lista de categorias e o tratamento de telefones foram escritos para o Brasil.
 
