@@ -13,7 +13,7 @@ import * as atendente from './atendente.js';
 
 const { Client, LocalAuth } = pkg;
 
-// Locais padrão do Chrome/Chromium no Windows, macOS e Linux. `CHROME_PATH`
+// Locais padrão do Chrome/Chromium no Windows e Linux. `CHROME_PATH`
 // vem primeiro e é a saída manual para qualquer instalação fora do padrão.
 const CAMINHOS_CHROME = [
   process.env.CHROME_PATH,
@@ -23,10 +23,6 @@ const CAMINHOS_CHROME = [
   process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Google/Chrome/Application/chrome.exe'),
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
-  // macOS (instalação para todos os usuários e para o usuário atual)
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  process.env.HOME && path.join(process.env.HOME, 'Applications/Google Chrome.app/Contents/MacOS/Google Chrome'),
-  '/Applications/Chromium.app/Contents/MacOS/Chromium',
   // Linux
   '/usr/bin/google-chrome',
   '/usr/bin/google-chrome-stable',
