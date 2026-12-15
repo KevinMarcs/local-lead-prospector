@@ -2,12 +2,13 @@
 
 [English](../en/GUIDE.md) · **Português** · [Español](../es/GUIDE.md) · [Voltar ao README](../../README.pt-BR.md)
 
-Este guia leva você de "nada instalado" até o sistema funcionando, no **Windows**, sem precisar saber programar. Siga os passos numerados na ordem.
+Este guia leva você de "nada instalado" até o sistema funcionando, no **Windows** ou no **macOS**, sem precisar saber programar. Siga os passos numerados na ordem.
 
-**O que foi e o que não foi testado.** A instalação, o `npm test` e a subida do servidor com banco vazio são conferidos automaticamente no Windows e no Linux pelo [workflow do GitHub Actions](../../.github/workflows/ci.yml) do projeto. O resto foi conferido no código e na documentação oficial do Google, **sem execução manual**:
+**O que foi e o que não foi testado.** A instalação, o `npm test` e a subida do servidor com banco vazio são conferidos automaticamente no Windows, no macOS e no Linux pelo [workflow do GitHub Actions](../../.github/workflows/ci.yml) do projeto. O resto foi conferido no código e na documentação oficial do Google, **sem execução manual**:
 
 - uma busca real no Google Places (precisa da sua chave e do faturamento): **não testada**;
 - conectar o WhatsApp e enviar uma mensagem: **não testado**;
+- os passos do macOS não foram executados num Mac de verdade, só no runner automático de macOS.
 
 Onde um passo depende de um site cujas telas mudam (Google Cloud), o nome dos botões pode ser um pouco diferente do que você vê.
 
@@ -30,6 +31,7 @@ Você precisa do **Node.js 20 ou mais novo** e do **Google Chrome**. O Git é op
 1. **Node.js.** Acesse <https://nodejs.org>, baixe o instalador **LTS** do seu sistema e execute, aceitando as opções padrão.
 2. **Confira.** Abra um terminal:
    - Windows: aperte a tecla Windows, digite `PowerShell` e tecle Enter.
+   - macOS: aperte `Cmd + Espaço`, digite `Terminal` e tecle Enter.
 
    Digite e tecle Enter:
 
@@ -39,7 +41,7 @@ Você precisa do **Node.js 20 ou mais novo** e do **Google Chrome**. O Git é op
 
    Deve aparecer `v20.` ou mais (por exemplo `v22.11.0`). Se disser que o comando não foi encontrado, feche e abra o terminal de novo; se continuar, reinstale o Node.
 3. **Google Chrome.** Instale em <https://www.google.com/chrome> se ainda não tiver. Ele só é usado para conectar o WhatsApp; o sistema em si abre em qualquer navegador.
-4. **Git (opcional).** Windows: <https://git-scm.com/download/win>. Sem Git, você baixa um ZIP na próxima seção.
+4. **Git (opcional).** Windows: <https://git-scm.com/download/win>. macOS: digitar `git --version` no Terminal oferece instalar as ferramentas de desenvolvimento. Sem Git, você baixa um ZIP na próxima seção.
 
 ## 2. Baixar o projeto e instalar
 
@@ -55,10 +57,15 @@ Você precisa do **Node.js 20 ou mais novo** e do **Google Chrome**. O Git é op
      ```powershell
      $env:PUPPETEER_SKIP_DOWNLOAD=1; npm ci
      ```
+   - macOS:
+     ```bash
+     PUPPETEER_SKIP_DOWNLOAD=1 npm ci
+     ```
 
    Leva um ou dois minutos e termina com uma linha como `added 301 packages`. Algumas linhas `npm warn` são normais.
 3. **Atalho opcional.** Em vez de digitar comandos depois, dê dois cliques num iniciador na pasta do projeto. Ele instala as dependências na primeira vez e liga o sistema:
    - Windows: `iniciar.bat`.
+   - macOS: `iniciar.command`. Na primeira vez, no Terminal, rode `chmod +x iniciar.command`; se o macOS bloquear, clique com o botão direito no arquivo, escolha **Abrir** e **Abrir** de novo.
 
    Os iniciadores foram escritos para este guia, mas **não foram executados à mão** numa máquina de verdade.
 
@@ -93,7 +100,8 @@ O arquivo `.env` guarda configurações opcionais. Você pode pular e colar a ch
 
 1. Na pasta do projeto, copie `.env.example` para um arquivo novo chamado `.env`:
    - Windows (PowerShell): `Copy-Item .env.example .env`
-2. Abra o `.env` num editor de texto (Bloco de Notas, VS Code) e preencha só o que precisar. Cada linha é `NOME=valor`, sem espaços e sem aspas:
+   - macOS: `cp .env.example .env`
+2. Abra o `.env` num editor de texto (Bloco de Notas, TextEdit em modo texto simples, VS Code) e preencha só o que precisar. Cada linha é `NOME=valor`, sem espaços e sem aspas:
 
 | Campo | O que colocar |
 | --- | --- |
@@ -190,10 +198,11 @@ O envio e a conexão com o WhatsApp **não foram testados** à mão.
 | `A chave existe mas tem restrição que bloqueia esta chamada.` | A restrição de aplicativo é referenciador HTTP, ou o IP mudou. Use **Nenhuma** ou atualize o IP (passo 3.6) |
 | `O faturamento do projeto não está ativo.` | Ative o faturamento (passo 3.3) |
 | `Google Places respondeu 429` | Requisições demais ou uma cota que você reduziu. Espere, ou aumente a cota |
-| `Google Chrome não encontrado. Instale o Chrome ou aponte a variável CHROME_PATH no .env.` | Instale o Chrome. Se ele está num lugar fora do padrão, defina `CHROME_PATH` no `.env` com o caminho completo, por exemplo `C:\Program Files\Google\Chrome\Application\chrome.exe` |
+| `Google Chrome não encontrado. Instale o Chrome ou aponte a variável CHROME_PATH no .env.` | Instale o Chrome. Se ele está num lugar fora do padrão, defina `CHROME_PATH` no `.env` com o caminho completo, por exemplo `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome` no macOS ou `C:\Program Files\Google\Chrome\Application\chrome.exe` no Windows |
 | `WhatsApp não está conectado.` | Conecte primeiro na tela **WhatsApp** |
 | O QR code não aparece ou expira | Aperte **Desconectar** e depois **Conectar** de novo. Apague `dados/sessao/` se continuar falhando |
 | Nada é enviado | O envio fica desligado até apertar **Iniciar disparo**. Confira também a janela de horário, a opção de só dias úteis, o teto diário, se o WhatsApp aparece conectado e se o lead não está na lista de quem pediu para sair |
+| O macOS diz que não consegue abrir o `.command` | `chmod +x iniciar.command` e depois botão direito → Abrir |
 | Quer recomeçar do zero | Pare o sistema e apague `dados/` |
 
 Ainda travado? Abra uma issue no GitHub com os passos que seguiu e o texto do erro. Nunca cole sua chave de API, seu `.env` ou dados de pessoas reais.

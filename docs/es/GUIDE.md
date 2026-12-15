@@ -2,12 +2,13 @@
 
 [English](../en/GUIDE.md) · [Português](../pt-BR/GUIDE.md) · **Español** · [Volver al README](../../README.es.md)
 
-Esta guía te lleva de "nada instalado" a un sistema funcionando, en **Windows**, sin saber programar. Sigue los pasos numerados en orden.
+Esta guía te lleva de "nada instalado" a un sistema funcionando, en **Windows** o **macOS**, sin saber programar. Sigue los pasos numerados en orden.
 
-**Qué se probó y qué no.** La instalación, `npm test` y el arranque del servidor con la base de datos vacía se comprueban automáticamente en Windows y Linux mediante el [workflow de GitHub Actions](../../.github/workflows/ci.yml) del proyecto. Todo lo demás se contrastó con el código y con la documentación oficial de Google, **sin ejecutarlo a mano**:
+**Qué se probó y qué no.** La instalación, `npm test` y el arranque del servidor con la base de datos vacía se comprueban automáticamente en Windows, macOS y Linux mediante el [workflow de GitHub Actions](../../.github/workflows/ci.yml) del proyecto. Todo lo demás se contrastó con el código y con la documentación oficial de Google, **sin ejecutarlo a mano**:
 
 - una búsqueda real en Google Places (necesita tu clave y la facturación): **no probada**;
 - conectar WhatsApp y enviar un mensaje: **no probado**;
+- los pasos de macOS no se ejecutaron en un Mac real, solo en el runner automático de macOS.
 
 Donde un paso depende de un sitio cuyas pantallas cambian (Google Cloud), el nombre de los botones puede diferir un poco de lo que ves.
 
@@ -30,6 +31,7 @@ Necesitas **Node.js 20 o superior** y **Google Chrome**. Git es opcional.
 1. **Node.js.** Entra en <https://nodejs.org>, descarga el instalador **LTS** de tu sistema y ejecútalo aceptando las opciones por defecto.
 2. **Compruébalo.** Abre una terminal:
    - Windows: pulsa la tecla Windows, escribe `PowerShell` y pulsa Enter.
+   - macOS: pulsa `Cmd + Espacio`, escribe `Terminal` y pulsa Enter.
 
    Escribe y pulsa Enter:
 
@@ -39,7 +41,7 @@ Necesitas **Node.js 20 o superior** y **Google Chrome**. Git es opcional.
 
    Debe mostrar `v20.` o superior (por ejemplo `v22.11.0`). Si dice que no encuentra el comando, cierra y abre la terminal; si sigue igual, reinstala Node.
 3. **Google Chrome.** Instálalo desde <https://www.google.com/chrome> si no lo tienes. Solo se usa para conectar WhatsApp; el sistema se abre en cualquier navegador.
-4. **Git (opcional).** Windows: <https://git-scm.com/download/win>. Sin Git, descargarás un ZIP en la siguiente sección.
+4. **Git (opcional).** Windows: <https://git-scm.com/download/win>. macOS: al escribir `git --version` en Terminal se ofrece instalar las herramientas de desarrollo. Sin Git, descargarás un ZIP en la siguiente sección.
 
 ## 2. Descargar el proyecto e instalarlo
 
@@ -55,10 +57,15 @@ Necesitas **Node.js 20 o superior** y **Google Chrome**. Git es opcional.
      ```powershell
      $env:PUPPETEER_SKIP_DOWNLOAD=1; npm ci
      ```
+   - macOS:
+     ```bash
+     PUPPETEER_SKIP_DOWNLOAD=1 npm ci
+     ```
 
    Tarda uno o dos minutos y termina con una línea como `added 301 packages`. Algunas líneas `npm warn` son normales.
 3. **Atajo opcional.** En vez de escribir comandos después, puedes hacer doble clic en un lanzador de la carpeta del proyecto. Instala las dependencias la primera vez y arranca el sistema:
    - Windows: `iniciar.bat`.
+   - macOS: `iniciar.command`. La primera vez, en Terminal ejecuta `chmod +x iniciar.command`; si macOS lo bloquea, clic derecho sobre el archivo, elige **Abrir** y **Abrir** otra vez.
 
    Los lanzadores se escribieron para esta guía, pero **no se ejecutaron a mano** en una máquina real.
 
@@ -93,7 +100,8 @@ El archivo `.env` guarda ajustes opcionales. Puedes omitirlo y pegar la clave de
 
 1. En la carpeta del proyecto, copia `.env.example` a un archivo nuevo llamado `.env`:
    - Windows (PowerShell): `Copy-Item .env.example .env`
-2. Abre `.env` en un editor de texto (Bloc de notas, VS Code) y rellena solo lo que necesites. Cada línea es `NOMBRE=valor`, sin espacios ni comillas:
+   - macOS: `cp .env.example .env`
+2. Abre `.env` en un editor de texto (Bloc de notas, TextEdit en modo texto plano, VS Code) y rellena solo lo que necesites. Cada línea es `NOMBRE=valor`, sin espacios ni comillas:
 
 | Campo | Qué poner |
 | --- | --- |
@@ -190,10 +198,11 @@ El envío y la conexión con WhatsApp **no se probaron** a mano.
 | `A chave existe mas tem restrição que bloqueia esta chamada.` | La restricción de aplicación es referente HTTP, o cambió la IP. Usa **Ninguna** o actualiza la IP (paso 3.6) |
 | `O faturamento do projeto não está ativo.` | Activa la facturación (paso 3.3) |
 | `Google Places respondeu 429` | Demasiadas peticiones o una cuota que redujiste. Espera, o sube la cuota |
-| `Google Chrome não encontrado. Instale o Chrome ou aponte a variável CHROME_PATH no .env.` | Instala Chrome. Si está en un sitio no estándar, define `CHROME_PATH` en `.env` con la ruta completa, por ejemplo `C:\Program Files\Google\Chrome\Application\chrome.exe` |
+| `Google Chrome não encontrado. Instale o Chrome ou aponte a variável CHROME_PATH no .env.` | Instala Chrome. Si está en un sitio no estándar, define `CHROME_PATH` en `.env` con la ruta completa, por ejemplo `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome` en macOS o `C:\Program Files\Google\Chrome\Application\chrome.exe` en Windows |
 | `WhatsApp não está conectado.` | Conecta primero en la pantalla **WhatsApp** |
 | El QR no aparece o caduca | Pulsa **Desconectar** y luego **Conectar** otra vez. Borra `dados/sessao/` si sigue fallando |
 | No se envía nada | El envío está desactivado hasta pulsar **Iniciar disparo**. Revisa también la ventana horaria, la opción de solo días laborables, el tope diario, que WhatsApp aparezca conectado y que el lead no esté en la lista de exclusión |
+| macOS dice que no puede abrir el `.command` | `chmod +x iniciar.command` y luego clic derecho → Abrir |
 | Quieres empezar de cero | Detén el sistema y borra `dados/` |
 
 ¿Sigues atascado? Abre un issue en GitHub con los pasos que seguiste y el texto del error. Nunca pegues tu clave de API, tu `.env` ni datos de personas reales.

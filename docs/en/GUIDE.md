@@ -2,12 +2,13 @@
 
 **English** · [Português](../pt-BR/GUIDE.md) · [Español](../es/GUIDE.md) · [Back to the README](../../README.md)
 
-This guide takes you from nothing installed to a working system, on **Windows**, with no programming knowledge. Follow the numbered steps in order.
+This guide takes you from nothing installed to a working system, on **Windows** or **macOS**, with no programming knowledge. Follow the numbered steps in order.
 
-**What was and was not tested.** Installing, `npm test` and starting the server with an empty database are checked automatically on Windows and Linux by the project's [GitHub Actions workflow](../../.github/workflows/ci.yml). Everything else was checked against the code and Google's official documentation, **not executed by hand**:
+**What was and was not tested.** Installing, `npm test` and starting the server with an empty database are checked automatically on Windows, macOS and Linux by the project's [GitHub Actions workflow](../../.github/workflows/ci.yml). Everything else was checked against the code and Google's official documentation, **not executed by hand**:
 
 - a real Google Places search (needs your key and billing): **not tested**;
 - connecting WhatsApp and sending a message: **not tested**;
+- the macOS steps were not run on a real Mac, only on the automatic macOS runner.
 
 Where a step depends on a website whose screens change (Google Cloud), the button names may differ slightly from what you see.
 
@@ -30,6 +31,7 @@ You need **Node.js 20 or newer** and **Google Chrome**. Git is optional.
 1. **Node.js.** Go to <https://nodejs.org>, download the **LTS** installer for your system and run it, accepting the defaults.
 2. **Check it.** Open a terminal:
    - Windows: press the Windows key, type `PowerShell`, press Enter.
+   - macOS: press `Cmd + Space`, type `Terminal`, press Enter.
 
    Type this and press Enter:
 
@@ -39,7 +41,7 @@ You need **Node.js 20 or newer** and **Google Chrome**. Git is optional.
 
    It must print `v20.` or higher (for example `v22.11.0`). If it says the command is not found, close and reopen the terminal; if it still fails, reinstall Node.
 3. **Google Chrome.** Install it from <https://www.google.com/chrome> if you do not have it. It is only used to connect WhatsApp; the system itself opens in any browser.
-4. **Git (optional).** Windows: <https://git-scm.com/download/win>. If you skip Git, you will download a ZIP in the next section.
+4. **Git (optional).** Windows: <https://git-scm.com/download/win>. macOS: typing `git --version` in Terminal offers to install the developer tools. If you skip Git, you will download a ZIP in the next section.
 
 ## 2. Download the project and install it
 
@@ -55,10 +57,15 @@ You need **Node.js 20 or newer** and **Google Chrome**. Git is optional.
      ```powershell
      $env:PUPPETEER_SKIP_DOWNLOAD=1; npm ci
      ```
+   - macOS:
+     ```bash
+     PUPPETEER_SKIP_DOWNLOAD=1 npm ci
+     ```
 
    It takes a minute or two and ends with a line like `added 301 packages`. Some `npm warn` lines are normal.
 3. **Optional shortcut.** Instead of typing commands later, you can double-click a launcher in the project folder. It installs the dependencies the first time and starts the system:
    - Windows: `iniciar.bat`.
+   - macOS: `iniciar.command`. The first time, in Terminal run `chmod +x iniciar.command`; if macOS blocks it, right-click the file, choose **Open**, then **Open** again.
 
    The launchers were written for this guide but **not run by hand** on a real machine.
 
@@ -93,7 +100,8 @@ The `.env` file holds optional settings. You can skip it completely and paste th
 
 1. In the project folder, copy `.env.example` to a new file named `.env`:
    - Windows (PowerShell): `Copy-Item .env.example .env`
-2. Open `.env` in a text editor (Notepad, VS Code) and fill only what you need. Each line is `NAME=value`, with no spaces and no quotes:
+   - macOS: `cp .env.example .env`
+2. Open `.env` in a text editor (Notepad, TextEdit in plain-text mode, VS Code) and fill only what you need. Each line is `NAME=value`, with no spaces and no quotes:
 
 | Field | What to put |
 | --- | --- |
@@ -190,10 +198,11 @@ Sending and the WhatsApp connection were **not tested** by hand.
 | `A chave existe mas tem restrição que bloqueia esta chamada.` | Application restriction is HTTP referrer, or the IP changed. Use **None** or update the IP (step 3.6) |
 | `O faturamento do projeto não está ativo.` | Turn on billing (step 3.3) |
 | `Google Places respondeu 429` | Too many requests or a quota you lowered. Wait, or raise the quota |
-| `Google Chrome não encontrado. Instale o Chrome ou aponte a variável CHROME_PATH no .env.` | Install Chrome. If it is installed in a non-standard place, set `CHROME_PATH` in `.env` to its full path, for example `C:\Program Files\Google\Chrome\Application\chrome.exe` |
+| `Google Chrome não encontrado. Instale o Chrome ou aponte a variável CHROME_PATH no .env.` | Install Chrome. If it is installed in a non-standard place, set `CHROME_PATH` in `.env` to its full path, for example `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome` on macOS or `C:\Program Files\Google\Chrome\Application\chrome.exe` on Windows |
 | `WhatsApp não está conectado.` | Connect on the **WhatsApp** screen first |
 | QR code never appears or expires | Press **Desconectar**, then **Conectar** again. Delete `dados/sessao/` if it keeps failing |
 | Nothing is sent | Sending is off until you press **Iniciar disparo**. Also check the time window, the weekdays-only option, the daily cap, that WhatsApp shows connected, and that the lead is not in the opt-out list |
+| macOS says the `.command` file cannot be opened | `chmod +x iniciar.command`, then right-click → Open |
 | You want to start from zero | Stop the system, delete `dados/` |
 
 Still stuck? Open an issue on GitHub with the steps you followed and the text of the error. Never paste your API key, your `.env` or real people's data.

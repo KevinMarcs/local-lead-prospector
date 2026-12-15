@@ -23,7 +23,7 @@ Herramienta local que encuentra negocios en Google Places, puntúa cada uno seg�
 
 ## Guía completa
 
-**[Guía paso a paso (español)](docs/es/GUIDE.md)**: instalar Node y Chrome, descargar el proyecto, cuenta, proyecto, facturación, clave y límites de gasto en Google Cloud, `.env`, primera búsqueda, puntuación, WhatsApp, copia y borrado de datos, actualización y problemas comunes con los mensajes de error exactos. No exige saber programar y cubre Windows.
+**[Guía paso a paso (español)](docs/es/GUIDE.md)**: instalar Node y Chrome, descargar el proyecto, cuenta, proyecto, facturación, clave y límites de gasto en Google Cloud, `.env`, primera búsqueda, puntuación, WhatsApp, copia y borrado de datos, actualización y problemas comunes con los mensajes de error exactos. No exige saber programar y cubre Windows y macOS.
 
 ## Inicio rápido
 
@@ -36,11 +36,11 @@ npm ci
 npm start
 ```
 
-Después abre <http://127.0.0.1:5757> y añade la clave de la Places API (New) en **Configurações**. Si no programas: haz doble clic en `iniciar.bat` (Windows); la guía lo explica.
+Después abre <http://127.0.0.1:5757> y añade la clave de la Places API (New) en **Configurações**. Si no programas: haz doble clic en `iniciar.bat` (Windows) o `iniciar.command` (macOS); la guía lo explica.
 
-## Windows y Linux
+## Windows, macOS y Linux
 
-Un [workflow de GitHub Actions](.github/workflows/ci.yml) ejecuta `npm ci`, `npm test` y arranca el servidor con la base de datos vacía en Windows y Linux. macOS **no** está soportado ni probado. La conexión de WhatsApp **no se probó** en ningún sistema.
+Un [workflow de GitHub Actions](.github/workflows/ci.yml) ejecuta `npm ci`, `npm test` y arranca el servidor con la base de datos vacía en Windows, macOS y Linux. Esa ejecución automática es la **única** verificación en macOS: no se ejecutó a mano en un Mac real, y la conexión de WhatsApp en macOS y Linux **no se probó**.
 
 ## Uso responsable
 
